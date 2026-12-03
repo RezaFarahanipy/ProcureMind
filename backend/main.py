@@ -30,7 +30,7 @@ from pydantic import BaseModel
 
 from backend import paddle_engine as paddle
 from backend.doc_classifier import classify
-from backend import invoice_calc, lookup, validators
+from backend import db, invoice_calc, lookup, validators
 from backend.invoice_parser import merge_header, parse_proforma
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -97,6 +97,7 @@ atexit.register(_stop_all)
 
 @asynccontextmanager
 async def lifespan(_app):
+    await asyncio.to_thread(db.init)  # migrations + seed data
     yield
     _stop_all()
 
@@ -760,4 +761,7 @@ async def ocr(file: UploadFile = File(...), prompt: str = Form(""), max_tokens: 
 
 
 # ---------- static frontend (must be last) ----------
+from backend import api_app  # noqa: E402  (after all definitions: api_app imports this module)
+
+app.include_router(api_app.router)
 app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")

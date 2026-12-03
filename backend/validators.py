@@ -160,3 +160,6 @@ def validate(kind: str, value) -> dict:
     if kind not in KINDS:
         raise ValueError(f"unknown kind: {kind}")
     return KINDS[kind](value)
+
+
+fold_text = fold

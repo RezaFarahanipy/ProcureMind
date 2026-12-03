@@ -5,3 +5,5 @@ python-multipart>=0.0.9
 pymupdf>=1.24
 pillow>=10.0
 psutil>=5.9
+sqlalchemy>=2.0
+alembic>=1.13

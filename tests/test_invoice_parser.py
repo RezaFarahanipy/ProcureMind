@@ -2,7 +2,7 @@
 Usage: python tests/test_invoice_parser.py   (optionally: PDF=path\\to\\real.pdf GOLDEN=path\\to\\private_x.json for a real check)"""
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from backend.invoice_parser import parse_proforma
+from backend.invoice_parser import guess_seller, parse_proforma
 
 def check(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name, extra)
@@ -20,6 +20,7 @@ check("discount/tax/grand verified", (a["discount"], a["tax"], a["grand_total"])
 check("totals computed and found in the text", (r["totals"]["total_before_tax"], r["totals"]["tax"], r["totals"]["grand_total"]) == (20000, 2000, 22000) and all(r["totals"]["confirmed"].values()), r["totals"])
 check("header text excludes table + fragments", "شرکت نمونه" in r["header_text"] and "ردیف" not in r["header_text"] and not r["header_text"].rstrip().endswith("مبلغ کل پس از"))
 check("no problems on a clean invoice", r["problems"] == [])
+check("seller guessed from the document structure", guess_seller(r["header_text"]) == "شرکت نمونه (تست)", guess_seller(r["header_text"]))
 hm = r["header_for_model"]
 check("model header keeps names/dates, drops address and phone lines", "شرکت نمونه" in hm and "نام: شرکت خریدار" in hm and "نشانی" not in hm and "تلفن" not in hm and len(hm) < len(r["header_text"]), hm)
 

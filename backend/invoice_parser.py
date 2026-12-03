@@ -205,3 +205,16 @@ def merge_header(model: dict, header_text: str, full_text: str) -> dict:
         if code[k] is None:
             warnings.append(f"{k} در سند پیدا نشد")
     return {"header": out, "warnings": warnings}
+
+
+_NOT_A_NAME = re.compile(r"صفحه|تاریخ|سریال|شماره|فاکتور|مردم\s*داری|رمز|تلفن|نشانی|کد\s*پستی|وب|ایمیل|www|@")
+
+
+def guess_seller(header_text: str):
+    """Seller name from the document structure (first lines, a cell that is not a page/date/serial/slogan). Lets the app
+    skip loading a language model when none is running; the user still confirms it."""
+    for ln in header_text.split("\n")[:4]:
+        for cell in (c.strip() for c in ln.split(" | ")):
+            if len(cell) >= 3 and re.search(r"[\u0600-\u06FF]", cell) and not _NOT_A_NAME.search(cell) and not re.fullmatch(r"[\d\s/:.-]+", cell):
+                return cell
+    return None

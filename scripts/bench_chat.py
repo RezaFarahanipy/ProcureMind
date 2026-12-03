@@ -20,15 +20,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def ui_strings():
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    pf = re.search(r'proforma:\s*"((?:[^"\\]|\\.)*)"', html)
-    sy = re.search(r'SYSTEM_TASK = \{role: "system", content: "((?:[^"\\]|\\.)*)"\}', html)
-    if not pf or not sy:
-        sys.exit("Could not read the prompts from frontend/index.html")
-    hp = re.search(r'const HEADER_PROMPT = "((?:[^"\\]|\\.)*)";', html)
-    if not hp:
-        sys.exit("Could not read HEADER_PROMPT from frontend/index.html")
-    return json.loads('"' + pf.group(1) + '"'), json.loads('"' + sy.group(1) + '"'), json.loads('"' + hp.group(1) + '"')
+    sys.path.insert(0, str(ROOT))
+    from backend.pipeline import HEADER_PROMPT, PROFORMA_FULL_PROMPT, SYSTEM_TASK
+    return PROFORMA_FULL_PROMPT, SYSTEM_TASK, HEADER_PROMPT
 
 
 def num(v):
