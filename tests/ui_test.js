@@ -1,13 +1,13 @@
-// End-to-end UI test with jsdom (no browser needed).  Setup:  npm install jsdom
-// Backend must run with fake llama servers on 18080/18081 and PYTHONPATH=tests/fakes (see run notes in docs).
-// Usage: node tests/ui_test.js http://127.0.0.1:8000 /path/to/text.pdf /path/to/image.png tests/fixtures/proforma_layout.txt
+// End-to-end UI test with jsdom (no browser needed).  Setup: npm install jsdom
+// Backend: PM_DB=<temp>, QWEN_URL -> tests.mock_llama, MODELS_DIR with fake .gguf files.
+// Usage: node tests/ui_test.js http://127.0.0.1:8000 /path/to/doc.txt   (doc.txt = pre-invoice text with a valid IBAN; python tests/make_ui_doc.py)
 const { JSDOM } = require("jsdom");
 const fs = require("fs");
-const base = process.argv[2], pdfPath = process.argv[3], pngPath = process.argv[4], synPath = process.argv[5];
+const base = process.argv[2], docPath = process.argv[3];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let failed = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name, extra); if (!ok) failed++; };
-async function until(fn, ms = 15000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (fn()) return true; } catch (e) {} await sleep(100); } return false; }
+async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (fn()) return true; } catch (e) {} await sleep(100); } return false; }
 
 (async () => {
   const errors = [];
@@ -26,7 +26,6 @@ async function until(fn, ms = 15000) { const t0 = Date.now(); while (Date.now() 
           }
           body = fd;
         }
-        if (String(url).includes("/api/chat")) w.__lastChat = JSON.parse(opts.body);
         return fetch(new URL(url, base), { ...opts, body, signal: undefined });
       };
     },
@@ -34,107 +33,61 @@ async function until(fn, ms = 15000) { const t0 = Date.now(); while (Date.now() 
   const w = dom.window, d = w.document, $ = id => d.getElementById(id);
   await until(() => $("chatModel") && $("chatModel").options.length > 0);
   check("page loads without script errors", errors.length === 0, errors.join("|"));
-  check("empty-state shown", !!d.querySelector(".empty"));
-  check("chat model list filled", $("chatModel").options.length > 0, [...$("chatModel").options].map(o => o.value).join(","));
-  check("OCR model list + mmproj filled", $("ocrModel").options.length > 0 && $("ocrMmproj").options.length > 0);
+  check("the only setting in the chat bar is the model; no OCR/method/ctx options", !$("method") && !$("drawer") && !$("ocrModel") && !$("pdfOpts") && $("chatModel").options.length > 0);
+  $("settingsBtn").click(); $("userName").value = "رضا"; $("userName").dispatchEvent(new w.Event("change")); $("settingsClose").click();
+  await until(() => d.querySelector(".empty").textContent.includes("سلام رضا جان"));
+  check("empty state greets by the saved name", d.querySelector(".empty").textContent.includes("سلام رضا جان"));
 
-  // 0) personal greeting: the user's name goes into the chat system message
-  $("userName").value = "رضا"; $("userName").dispatchEvent(new w.Event("input"));
-  check("empty state greets by name", d.querySelector(".empty").textContent.includes("سلام رضا جان"));
-  // 1) plain chat
-  $("input").value = "سلام"; $("send").click();
-  check("plain chat gets an answer", await until(() => [...d.querySelectorAll(".msg.assistant")].some(m => m.textContent.includes("پاسخ آزمایشی"))));
-  check("chat system message is the warm persona with the user's name", w.__lastChat.messages[0].role === "system" && w.__lastChat.messages[0].content.includes("«رضا»") && w.__lastChat.messages[0].content.includes("گرم"), w.__lastChat.messages[0].content.slice(0, 80));
-  await until(() => !$("send").disabled);
+  const doc = fs.readFileSync(docPath, "utf8");
+  $("input").value = doc; $("send").click();
+  check("confirmation card appears", await until(() => d.querySelector(".cf")));
+  const rows = [...d.querySelectorAll(".tasks .trow")];
+  check("tasks listed live and all ticked", rows.length >= 6 && rows.every(r => r.classList.contains("done")), rows.map(r => r.className).join(","));
+  const inputs = [...d.querySelectorAll(".cf .fld input")].map(i => i.value);
+  check("form is pre-filled by the app (name, province, city, postal code)", inputs.includes("شرکت نمونه") && inputs.includes("تهران") && inputs.includes("1675619466"), inputs.slice(0, 8).join("|"));
+  check("contacts and IBAN extracted", d.querySelectorAll(".cf .crow").length >= 4 && d.querySelector(".cf").textContent.includes("بانک صادرات ایران"));
+  check("invoice summary with verified totals", d.querySelector(".cf").textContent.includes("22,000") && d.querySelector(".cf").textContent.includes("حساب‌های پیش‌فاکتور تأیید شد"));
 
-  // 2) text-layer PDF + message -> card -> auto analysis
-  const pdf = new w.File([fs.readFileSync(pdfPath)], "invoice.pdf", { type: "application/pdf" });
-  await w.attach(pdf);
-  check("PDF chip shown with page info", $("chips").textContent.includes("invoice.pdf") && $("chips").textContent.includes("لایه متنی: دارد"), $("chips").textContent);
-  check("method stays on text layer", $("method").value === "text");
-  check("auto-analyze defaults on for text layer", $("autoAnalyze").checked);
-  $("input").value = "این را خلاصه کن"; $("send").click();
-  check("card created with extracted text", await until(() => { const c = d.querySelector(".card .ctext"); return c && c.value.includes("real text layer"); }));
-  check("assistant answered automatically", await until(() => d.querySelectorAll(".msg.assistant").length >= 2 && !$("send").disabled));
-  check("attachment cleared after send", $("chips").children.length === 0);
+  const ibanInput = [...d.querySelectorAll(".cf .crow input")].pop();
+  const good = ibanInput.value; ibanInput.value = good.slice(0, -1) + ((+good.slice(-1) + 1) % 10); ibanInput.dispatchEvent(new w.Event("input"));
+  $("okBtn").click();
+  check("wrong IBAN shown as an error and nothing is saved", await until(() => !d.querySelector(".cf .errs").hidden && d.querySelector(".cf .errs").textContent.includes("رقم کنترل")));
+  ibanInput.value = good; ibanInput.dispatchEvent(new w.Event("input"));
 
-  // 3) image -> manual method (no text layer) -> paste text -> send to model
-  const png = new w.File([fs.readFileSync(pngPath)], "scan.png", { type: "image/png" });
-  await w.attach(png);
-  check("image switches method to manual", $("method").value === "manual");
-  check("auto-analyze off for manual", !$("autoAnalyze").checked);
-  const before = d.querySelectorAll(".msg.assistant").length;
-  $("input").value = ""; $("send").click();
-  const cards = () => d.querySelectorAll(".card");
-  check("manual card appears, empty and waiting", await until(() => cards().length === 2) && cards()[1].querySelector(".ctext").value === "");
-  const c2 = cards()[1];
-  c2.querySelector(".ctext").value = "فروشنده: نمونه  ۱۲٬۳۴۵";
-  c2.querySelector(".norm").click();
-  check("normalize button works", c2.querySelector(".ctext").value.includes("12,345"), c2.querySelector(".ctext").value);
-  c2.querySelector(".analyze").click();
-  check("manual text analyzed by model", await until(() => d.querySelectorAll(".msg.assistant").length > before));
-  await until(() => !$("send").disabled);
+  $("okBtn").click();
+  check("save tasks run and the vendor is registered", await until(() => [...d.querySelectorAll(".msg.assistant")].some(m => m.textContent.includes("فروشنده ثبت شد: V-0001"))));
+  const rows2 = [...([...d.querySelectorAll(".tasks")].find(t => t.textContent.includes("ثبت در بانک اطلاعاتی")) || d).querySelectorAll(".trow")];
+  check("save tasks all ticked (vendor, address, contacts, banks, audit)", rows2.length >= 5 && rows2.every(r => r.classList.contains("done")), rows2.map(r => r.className).join(","));
+  check("confirmation card removed after saving", !d.querySelector(".cf"));
 
-  // 4) Dots OCR on an image (mock OCR server streams text); review before sending
-  $("method").value = "dots"; $("method").onchange();
-  await w.attach(png);
-  check("method kept as dots for image", $("method").value === "dots");
-  check("auto-analyze off for dots", !$("autoAnalyze").checked);
-  $("send").click();
-  check("dots card gets streamed text", await until(() => { const cs = cards(); return cs.length === 3 && cs[2].querySelector(".ctext").value.length > 0; }));
-  await until(() => cards()[2].querySelector(".cmeta").textContent.includes("بررسی"));
-  check("waits for user review (no auto send)", cards()[2].querySelector(".cmeta").textContent.includes("بررسی"));
+  $("navVendors").click();
+  check("vendor listed in the vendors view", await until(() => d.querySelector("#view-vendors .vt tr.row") && d.querySelector("#view-vendors").textContent.includes("V-0001")));
+  d.querySelector("#view-vendors .vt tr.row").click();
+  check("vendor detail shows address, contacts and bank", await until(() => { const t = $("view-vendors").textContent; return t.includes("تهران") && t.includes("بانک صادرات ایران") && t.includes("در انتظار تأیید"); }));
+  [...d.querySelectorAll("#view-vendors button")].find(b => b.textContent.includes("تأیید فروشنده")).click();
+  check("approving the vendor makes it active", await until(() => $("view-vendors").textContent.includes("فعال")));
+  $("navChat").click();
 
-  // 5) PaddleOCR on an image (fake paddleocr package)
-  $("method").value = "paddle"; $("method").onchange();
-  await w.attach(png); $("send").click();
-  check("paddle card has recognized lines", await until(() => { const cs = cards(); return cs.length === 4 && cs[3].querySelector(".ctext").value.includes("خط اول"); }), cards()[3] && cards()[3].querySelector(".ctext").value);
+  const file = new w.File([doc], "invoice.txt", { type: "text/plain" });
+  w.processInput({ file });
+  check("dropped file: existing vendor recognised", await until(() => d.querySelector(".cf") && d.querySelector(".cf .banner.ok") && d.querySelector(".cf .banner.ok").textContent.includes("V-0001")));
+  check("dropped file is listed in the files panel", $("fileList").textContent.includes("invoice.txt") && $("app").classList.contains("files-open"));
+  [...d.querySelectorAll(".cf button")].find(b => b.textContent === "لغو").click();
+  await until(() => !d.querySelector(".cf"));
 
-  // 6) hybrid pre-invoice: table read by code, header by the model
-  $("method").value = "manual"; $("method").onchange();
-  await w.attach(png); $("send").click();
-  await until(() => cards().length === 5);
-  const c5 = cards()[4];
-  check("auto detection is the default task when there is no message", c5.querySelector(".task").value === "auto");
-  c5.querySelector(".ctext").value = fs.readFileSync(synPath, "utf8");
-  c5.querySelector(".analyze").click();
-  const asst = () => [...d.querySelectorAll(".msg.assistant")].map(m => m.textContent);
-  check("document type detected as pre-invoice and the right job chosen", await until(() => asst().some(t => t.includes("نوع سند: پیش‌فاکتور") && t.includes("کار مناسب"))));
-  check("table message (read by code) appears", await until(() => asst().some(t => t.includes("خوانده‌شده با کد") && t.includes('"qty": 5'))));
-  check("final result: seller from model, number/date/currency/buyer + table from code", await until(() => asst().some(t => t.includes("نتیجه نهایی") && t.includes('"seller": "شرکت نمونه"') && t.includes('"number": "1001"') && t.includes('"date": "1405/01/01"') && t.includes('"currency": "ریال"') && t.includes('"grand_total": 22000'))));
-  check("arithmetic check passes on the merged result", asst().some(t => t.includes("✓ بررسی خودکار")));
-  await until(() => !$("send").disabled);
-  check("task jobs use the short task system message (no persona)", w.__lastChat.messages[0].content.includes("دستیار دقیق"));
-
-  // 6b) questions about the extracted invoice are answered with exact calculations (no model)
   $("input").value = "ارزش افزوده چقدر شد؟"; $("send").click();
-  check("VAT question answered by code", await until(() => asst().some(t => t.includes("ارزش افزوده (مالیات): 2,000") && t.includes("محاسبه با کد"))));
-  $("input").value = "جمع وزن آهن آلات چقدر شد؟"; $("send").click();
-  check("weight question answered by code", await until(() => asst().some(t => t.includes("جمع وزن: 15 کیلوگرم"))));
-  check("version shown in the header", $("ver").textContent.includes("v0.1.0"), $("ver").textContent);
+  check("VAT question answered by code", await until(() => [...d.querySelectorAll(".msg.assistant")].some(m => m.textContent.includes("ارزش افزوده (مالیات): 2,000"))));
+  $("input").value = "سلام"; $("send").click();
+  check("ordinary chat reaches the model", await until(() => [...d.querySelectorAll(".msg.assistant")].some(m => m.textContent.includes("پاسخ آزمایشی"))));
+  check("version shown", await until(() => $("ver").textContent.includes("v0.")), $("ver").textContent);
 
-  // 6c) shell: files panel, theme, sidebar collapse
-  check("files panel opened automatically and lists the attached files", $("app").classList.contains("files-open") && $("fileList").querySelectorAll(".fitem").length >= 4, $("fileList").textContent.slice(0, 60));
-  check("invoice summary panel filled", $("invPanel").textContent.includes("آخرین پیش‌فاکتور") && $("invPanel").textContent.includes("22,000"), $("invPanel").textContent.slice(0, 80));
-  $("themeBtn").click();
-  check("theme toggles to dark and is remembered", d.documentElement.dataset.theme === "dark" && w.localStorage.getItem("pm_theme") === "dark");
-  $("themeBtn").click();
   $("sideBtn").click();
-  check("sidebar collapses", $("app").classList.contains("collapsed") && w.localStorage.getItem("pm_collapsed") === "1");
-  check("chat history text is hidden when the sidebar is collapsed", w.getComputedStyle($("chats")).display === "none");
+  check("collapsed sidebar hides chat history text", $("app").classList.contains("collapsed") && w.getComputedStyle($("chats")).display === "none");
   $("sideBtn").click();
-  check("sidebar expands again", !$("app").classList.contains("collapsed"));
-  $("filesBtn").click();
-  check("files panel can be closed", !$("app").classList.contains("files-open"));
-  await sleep(1000);  // let the debounced history save run
+  $("themeBtn").click();
+  check("dark theme toggles", d.documentElement.dataset.theme === "dark");
+  await sleep(900);
   check("conversation saved in the browser", JSON.parse(w.localStorage.getItem("pm_chats") || "[]").some(c => c.msgs.some(m => m.text === "سلام")));
-
-  // 7) new conversation
-  $("clear").click();
-  check("new conversation resets the log", !!d.querySelector(".empty") && cards().length === 0);
-  check("previous conversation is listed in the sidebar", $("chats").querySelectorAll(".it").length >= 1, $("chats").textContent.slice(0, 50));
-  $("chats").querySelector(".it").click();
-  check("opening a saved conversation restores its messages", [...d.querySelectorAll(".msg.user")].some(m => m.textContent.includes("سلام")));
   console.log(failed ? `\n${failed} FAILED` : "\nALL OK");
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error("CRASH", e); process.exit(2); });

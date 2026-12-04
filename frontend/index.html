@@ -127,6 +127,56 @@ select,input[type=text],textarea{background:var(--bg);border:1px solid var(--lin
 .drow b{min-width:96px;font-weight:600}
 .drow select{max-width:330px}
 #mErr{margin:0;font-size:11px;color:var(--bad);white-space:pre-wrap;max-height:90px;overflow:auto;direction:ltr;text-align:left}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes tick{from{opacity:0;transform:rotate(45deg) scale(.3)}to{opacity:1;transform:rotate(45deg) scale(1)}}
+.tasks{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 3px rgba(27,31,59,.05);animation:up .4s both}
+.ttitle0{font-weight:600;font-size:14px;margin-bottom:4px}
+.trow{display:flex;align-items:center;gap:10px;padding:5px 0;animation:up .3s both}
+.ticon{width:20px;height:20px;border-radius:50%;flex:none;position:relative;border:2px solid var(--line)}
+.trow.running .ticon{border-color:var(--accent) transparent var(--accent) var(--accent);animation:spin .8s linear infinite}
+.trow.done .ticon{background:var(--accent);border-color:var(--accent);animation:pop .35s}
+.trow.done .ticon::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg);animation:tick .35s .1s both}
+.trow.failed .ticon{background:var(--bad);border-color:var(--bad)}
+.trow.failed .ticon::after{content:"×";position:absolute;inset:0;color:#fff;font-size:15px;line-height:16px;text-align:center}
+.trow .tt{font-size:14px}.trow .td{font-size:12px;color:var(--muted);margin-inline-start:auto;text-align:left;max-width:55%}
+.trow.failed .td{color:var(--bad)}
+.cf{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);animation:up .45s both}
+.cf h4{margin:0;font-size:15px}.cf h5{margin:6px 0 2px;font-size:13px;color:var(--muted);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.fld{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.fld input,.fld select{font-size:14px;color:var(--text);width:100%}
+.fld.bad input,.crow.bad input{border-color:var(--bad)}
+.crow{display:flex;gap:8px;align-items:center;margin-bottom:6px}.crow input{flex:1;font-size:14px}
+.rm{color:var(--bad);width:30px;height:30px;padding:0}
+.banner{padding:8px 12px;border-radius:12px;font-size:13px;background:var(--warn-bg);color:var(--warn-ink)}
+.banner.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.errs{background:transparent;border:1px solid var(--bad);color:var(--bad);border-radius:12px;padding:8px 12px;font-size:13px;white-space:pre-wrap}
+.errs[hidden]{display:none}
+.items{width:100%;border-collapse:collapse;font-size:13px}
+.items th{background:var(--bg);color:var(--muted);font-weight:500;text-align:right;padding:5px 8px}.items td{padding:5px 8px;border-top:1px solid var(--line2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--accent);color:var(--on-accent);padding:7px 16px;min-height:36px;font-size:14px;font-weight:500}
+.btn.sec{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:hover{transform:translateY(-1px)}
+details.src summary{cursor:pointer;font-size:13px;color:var(--muted)}
+details.src textarea{width:100%;min-height:150px;margin-top:6px;line-height:1.9}
+.vt{width:100%;border-collapse:collapse}
+.vt th{text-align:right;font-size:12px;color:var(--muted);font-weight:500;padding:8px 10px;background:var(--bg)}
+.vt td{padding:9px 10px;border-top:1px solid var(--line2);font-size:14px}
+.vt tr.row{cursor:pointer}.vt tr.row:hover{background:var(--soft)}
+.badge{font-size:12px;border-radius:999px;padding:1px 10px;background:var(--soft);color:var(--soft-ink)}
+.badge.pending{background:var(--warn-bg);color:var(--warn-ink)}.badge.active{background:var(--ok-bg);color:var(--ok-ink)}
+#view-vendors{flex:1;overflow:auto;padding:24px;display:none}
+#view-vendors .vin{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.app.vendors #view-vendors{display:block}.app.vendors #view-chat{display:none}
+#view-chat{flex:1;min-height:0;display:flex;flex-direction:column}
+#drop{position:fixed;inset:0;background:rgba(79,70,229,.14);border:3px dashed var(--accent);z-index:20;display:none;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:var(--accent)}
+#drop.on{display:flex}
+.pop{position:fixed;inset:0;background:rgba(18,20,42,.45);display:flex;align-items:center;justify-content:center;z-index:10}
+.pop[hidden]{display:none}.pop .sheet{width:min(420px,92vw)}
+.nb.act{background:var(--panel);box-shadow:0 1px 2px rgba(27,31,59,.08)}
 </style>
 </head>
 <body>
@@ -138,539 +188,301 @@ select,input[type=text],textarea{background:var(--bg);border:1px solid var(--lin
     <button class="ib" id="sideBtn" title="جمع‌کردن / بازکردن منو" aria-label="جمع‌کردن منو"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
   </div>
   <button class="nb primary" id="clear"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">گفتگوی جدید</span></button>
+  <button class="nb act" id="navChat" title="گفتگو"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="lbl">گفتگو</span></button>
+  <button class="nb" id="navVendors" title="فروشندگان"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span class="lbl">فروشندگان</span></button>
   <nav class="lbl chats" id="chats" aria-label="سوابق گفتگو"></nav>
   <div class="grow"></div>
-  <button class="nb" id="drawerBtn" title="مدل‌ها و تنظیمات"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="lbl">مدل‌ها و تنظیمات</span></button>
+  <button class="nb" id="settingsBtn" title="تنظیمات"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span class="lbl">تنظیمات</span></button>
   <div class="lbl ver tech" id="ver" title="نسخه‌ی برنامه"></div>
 </aside>
-
 <main class="main">
   <header class="top2">
     <div class="title" id="title">گفتگوی جدید</div>
     <div class="hbtns">
-      <span class="pill" title="مدل چت"><span class="dot" id="dQwen"></span>چت</span>
-      <span class="pill" title="مدل OCR / بینایی"><span class="dot" id="dOcr"></span>OCR</span>
-      <span class="pill tech" id="res"></span>
       <button class="ib" id="themeBtn" aria-label="تم برنامه" title="تم روشن / تیره"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
-      <button class="ib" id="filesBtn" aria-label="فایل‌ها و موارد مهم" title="فایل‌ها و موارد مهم"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+      <button class="ib" id="filesBtn" aria-label="فایل‌ها" title="فایل‌ها"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
     </div>
   </header>
-  <div id="log"></div>
-  <footer class="composer"><div class="cin">
-    <div class="chips" id="chips"></div>
-    <div class="opts">
-      <label>مدل چت <select id="chatModel"></select></label>
-      <button class="sm sec" id="chatLoad">بارگذاری</button>
-      <span class="mstat" id="chatStat">—</span>
-    </div>
-    <div class="opts">
-      <label>خواندن فایل
-        <select id="method" title="روش استخراج متن از فایل پیوست‌شده">
-          <option value="text">لایه متنی PDF (فوری؛ برای PDF دیجیتال)</option>
-          <option value="manual">دستی (متن را خودم می‌چسبانم، مثلاً از Google Lens)</option>
-          <option value="dots">OCR با مدل بینایی (Dots یا هر مدل بینایی؛ کند)</option>
-          <option value="paddle">PaddleOCR (سریع؛ فارسی ضعیف)</option>
-        </select>
-      </label>
-      <span id="pdfOpts" hidden>
-        <label>صفحه‌ها <input type="text" id="pages" value="1" title="مثلاً 1 یا 1-3,5 یا all (حداکثر ۱۰ صفحه)"></label>
-        <select id="textStyle" title="روش خواندن لایه متنی">
-          <option value="layout">لایه متنی: مرتب‌شده (راست‌به‌چپ + جدول)</option>
-          <option value="raw">لایه متنی: خام</option>
-        </select>
-      </span>
-      <label><input type="checkbox" id="autoAnalyze" checked> تحلیل خودکار</label>
-    </div>
-    <div class="inputrow">
-      <button class="round plus" id="plus" title="پیوست فایل (تصویر یا PDF)" aria-label="پیوست فایل">+</button>
-      <input type="file" id="file" accept="image/*,.pdf" hidden>
-      <textarea id="input" placeholder="پیام بنویسید… با «+» تصویر یا PDF پیوست کنید (Enter = ارسال، Shift+Enter = خط جدید)"></textarea>
-      <button class="round go" id="send" aria-label="ارسال"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-    </div>
-  </div></footer>
+  <div id="view-chat">
+    <div id="log"></div>
+    <footer class="composer"><div class="cin">
+      <div class="chips" id="chips"></div>
+      <div class="opts"><label>مدل <select id="chatModel"></select></label><span class="mstat" id="modelStat">—</span></div>
+      <div class="inputrow">
+        <button class="round plus" id="plus" title="پیوست فایل" aria-label="پیوست فایل">+</button>
+        <input type="file" id="file" accept="image/*,.pdf,.txt" hidden>
+        <textarea id="input" placeholder="پیام بنویسید، متن را بچسبانید، یا فایل را بکشید و رها کنید…"></textarea>
+        <button class="round go" id="send" aria-label="ارسال"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      </div>
+    </div></footer>
+  </div>
+  <div id="view-vendors"></div>
 </main>
-
-<aside class="files" aria-label="فایل‌ها و موارد مهم"><div class="fin">
-  <h3>فایل‌ها و موارد مهم</h3>
-  <div id="fileList"><div class="hint">فایل‌های پیوست‌شده‌ی این گفتگو و خلاصه‌ی آخرین پیش‌فاکتور اینجا نشان داده می‌شود.</div></div>
-  <div id="invPanel"></div>
-</div></aside>
-
-<div class="drawer" id="drawer" hidden><div class="sheet">
-  <h2>مدل‌ها و تنظیمات <button class="ib" id="drawerClose" aria-label="بستن"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
-  <div class="drow"><b>نام شما</b><input type="text" id="userName" placeholder="مثلاً رضا" maxlength="30"><span class="mstat">برای سلام و احوال‌پرسی گرم (فقط در همین مرورگر ذخیره می‌شود؛ بعداً با حساب کاربری)</span></div>
-  <div class="drow"><b>مدل چت</b>
-    <select id="chatCtx" title="طول context (کمتر = RAM کمتر)"><option value="2048">ctx 2048</option><option value="4096" selected>ctx 4096</option><option value="8192">ctx 8192</option></select>
-    <button class="sm sec" id="chatUnload">خاموش</button><span class="mstat">(انتخاب مدل از نوار پایین چت)</span></div>
-  <div class="drow"><b>مدل OCR / بینایی</b>
-    <select id="ocrModel"></select>
-    <select id="ocrMmproj" title="فایل mmproj (بخش بینایی)"></select>
-    <select id="ocrCtx" title="طول context"><option value="4096">ctx 4096</option><option value="8192" selected>ctx 8192</option><option value="16384">ctx 16384</option></select>
-    <button class="sm" id="ocrLoad">بارگذاری</button><button class="sm sec" id="ocrUnload">خاموش</button><span class="mstat" id="ocrStat">—</span></div>
-  <div class="drow"><b>تنظیم OCR بینایی</b>
-    <select id="ocrPrompt"><option value="Extract the text content from this image.">فقط متن (پیش‌فرض)</option><option value="Extract all text from this image and preserve structure in markdown.">متن با ساختار (مارک‌داون)</option></select>
-    <select id="ocrTokens" title="حداکثر طول خروجی"><option value="256">حداکثر ۲۵۶ توکن</option><option value="512" selected>حداکثر ۵۱۲ توکن</option><option value="1024">حداکثر ۱۰۲۴ توکن</option><option value="2048">حداکثر ۲۰۴۸ توکن</option></select></div>
-  <div class="drow"><b>PaddleOCR</b>
-    <select id="paddleLang"><option value="fa">فارسی (fa)</option><option value="ar">عربی (ar)</option><option value="en">انگلیسی (en)</option></select>
-    <button class="sm sec" id="paddleUnload">آزاد کردن حافظه</button><span class="mstat" id="paddleStat"></span></div>
-  <label class="mstat"><input type="checkbox" id="keepBoth"> هر دو مدل (چت و OCR) هم‌زمان در RAM بمانند (حافظه‌ی زیاد لازم است؛ پیش‌فرض: با بارگذاری یکی، دیگری خاموش می‌شود)</label>
-  <div class="drow"><b>سوابق گفتگو</b><button class="sm sec" id="clearAll">پاک‌کردن سوابق این مرورگر</button><span class="mstat">سوابق فعلاً فقط در همین مرورگر ذخیره می‌شود (تا فاز ۲)</span></div>
-  <pre id="mErr"></pre>
+<aside class="files" aria-label="فایل‌ها"><div class="fin"><h3>فایل‌های این گفتگو</h3><div id="fileList"><div class="hint">فایل‌های این گفتگو اینجا نشان داده می‌شود.</div></div></div></aside>
+<div class="pop" id="settings" hidden><div class="sheet">
+  <h2>تنظیمات <button class="ib" id="settingsClose" aria-label="بستن"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+  <div class="drow"><b>نام شما</b><input type="text" id="userName" placeholder="مثلاً رضا" maxlength="30"></div>
+  <div class="drow"><b>سوابق گفتگو</b><button class="btn sec" id="clearAll">پاک‌کردن سوابق این مرورگر</button></div>
+  <div class="mstat">سوابق فعلاً فقط در همین مرورگر ذخیره می‌شود.</div>
 </div></div>
+<div id="drop">فایل را اینجا رها کنید</div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
-const SYSTEM = {role: "system", content: ""};  // placeholder at history[0]; the real system message is built per request
-const SYSTEM_TASK = {role: "system", content: "تو دستیار دقیق تدارکات هستی. فقط طبق دستور پاسخ بده و هیچ عددی را حدس نزن."};
-function userName() { try { return (localStorage.getItem("pm_user_name") || "").trim(); } catch (e) { return ""; } }
+const SYSTEM = {role: "system", content: ""};
+let history = [SYSTEM], busy = false, lastInvoice = null, chatId = null, chatTitle = "", me = {display_name: "", default_chat_model: ""};
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null) e.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+async function ndjson(res, onEv) {
+  const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+  while (true) {
+    const {value, done} = await reader.read(); if (done) break;
+    buf += dec.decode(value, {stream: true});
+    let i; while ((i = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (l) await onEv(JSON.parse(l)); }
+  }
+}
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+const fmt = v => (v == null ? "—" : Number(v).toLocaleString("en"));
 function systemChat() {
-  const n = userName();
-  return {role: "system", content: "تو «دستیار پروماین»، دستیار هوشمند بخش تدارکات و بازرگانی هستی. فارسی روان، گرم، صمیمی و محترمانه صحبت کن" +
-    (n ? `؛ نام کاربر «${n}» است و در سلام و احوال‌پرسی او را با نام صدا بزن (مثلاً «سلام ${n} جان! خوبی؟ امروز چه کمکی از دستم برمی‌آید؟»)` : "") +
-    ". پاسخ‌ها کوتاه و دقیق باشند. اگر اطلاعاتی نداری حدس نزن و بگو نمی‌دانم. هرگز عدد مالی را از خودت نساز."};
-}
-let history = [SYSTEM], attached = null, busy = false, autoTouched = false;
-
-const PROMPTS = {
-  summary: "متن زیر خروجی یک سند است. آن را به صورت خلاصه ساختاریافته (نوع سند، شماره و تاریخ، طرفین، اقلام، مبالغ، نکات مهم) بنویس:",
-  proforma: "متن زیر یک پیش‌فاکتور فارسی است؛ ستون‌های جدول با | جدا شده‌اند. فقط یک JSON فشرده در یک خط (بدون فاصله اضافه و بدون توضیح) با این کلیدها برگردان: seller, buyer, number, date, currency, items[{row,code,name,qty,unit,sub_qty,sub_unit,unit_price,total}], total_before_tax, tax, grand_total, payment_terms, delivery_time, validity. قواعد: qty و unit همان «مقدار اصلی» و واحد آن هستند و فی (unit_price) به ازای همین واحد اصلی است؛ «مقدار فرعی» و «واحد فرعی» را در sub_qty و sub_unit بنویس. کد کالا را در code بگذار و داخل name تکرار نکن. همه اعداد را بدون ویرگول و به‌صورت عدد بنویس. مقدار نامشخص را null بگذار. هیچ عددی را حدس نزن و خودت محاسبه نکن:",
-  request: "متن زیر یک درخواست خرید است. فقط یک JSON فشرده با کلیدهای number, date, project, requester, priority, items[{name,spec,qty,unit}], notes برگردان. مقدار نامشخص را null بگذار:"
-};
-const TASKS = {auto: "تشخیص خودکار نوع سند و انجام کار مناسب (پیشنهادی)", ask: "پرسش من", summary: "خلاصه ساختاریافته", hybrid: "پیش‌فاکتور — ترکیبی (جدول با کد، سربرگ با مدل؛ سریع)", proforma: "پیش‌فاکتور — کامل با مدل (کند)", request: "JSON درخواست خرید"};
-const HEADER_PROMPT = "متن زیر سربرگ یک پیش‌فاکتور فارسی است. فروشنده شرکتی است که پیش‌فاکتور را صادر کرده و نامش بالای سند و قبل از بخش «خریدار» آمده؛ خریدار نامی است که بعد از برچسب «خریدار» می‌آید. فقط یک JSON فشرده در یک خط با دو کلید seller و buyer برگردان و نام‌ها را دقیقاً مثل متن کپی کن. اگر مطمئن نیستی null بگذار:";
-
-// ---------- helpers ----------
-function normalizeFa(s) {
-  const dig = {"۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9","٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
-  return s.normalize("NFKC").replace(/[۰-۹٠-٩]/g, d => dig[d]).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ـ/g, "")
-          .replace(/٬/g, ",").replace(/٫/g, ".").replace(/[ \t]+\n/g, "\n");
-}
-function statLine(s) {
-  const p = [`${s.total_s} ثانیه`];
-  if (s.model) p.unshift(s.model);
-  if (s.first_token_s != null) p.push(`اولین توکن ${s.first_token_s}`);
-  if (s.tokens_per_s != null) p.push(`${s.tokens_per_s} توکن/ثانیه`);
-  if (s.resources) p.push(`RAM ${s.resources.ram_used_gb}GB`, `CPU ${s.resources.cpu_percent}%`);
-  return p.join(" · ");
-}
-function checkInvoice(text) {
-  if (!/"items"/.test(text)) return null;
-  const m = text.match(/\{[\s\S]*\}/); if (!m) return "⚠ بررسی خودکار: JSON ناتمام ماند؛ حداکثر توکن را بیشتر کنید.";
-  let j; try { j = JSON.parse(m[0]); } catch (e) { return "⚠ بررسی خودکار: JSON کامل یا معتبر نیست (شاید ناتمام ماند؛ حداکثر توکن را بیشتر کنید)."; }
-  const num = v => typeof v === "number" ? v : (typeof v === "string" && /^[\d.,]+$/.test(v) ? Number(v.replace(/,/g, "")) : NaN);
-  const fmt = v => Math.round(v).toLocaleString("en");
-  const bad = [], done = [], items = Array.isArray(j.items) ? j.items : [];
-  let sum = 0, sumOk = items.length > 0;
-  items.forEach((it, i) => {
-    const q = num(it.qty), p = num(it.unit_price), t = num(it.total);
-    if (isNaN(t)) sumOk = false; else sum += t;
-    if (!isNaN(q) && !isNaN(p) && !isNaN(t)) {
-      if (Math.abs(q * p - t) > Math.max(1, t * 1e-6)) bad.push(`ردیف ${it.row ?? i + 1}: تعداد × فی = ${fmt(q * p)} ولی مبلغ ${fmt(t)} است (احتمالاً واحد یا مقدار اصلی/فرعی اشتباه خوانده شده)`);
-      else done.push(i);
-    }
-  });
-  const before = num(j.total_before_tax), tax = num(j.tax), grand = num(j.grand_total);
-  if (sumOk && !isNaN(before)) { if (Math.abs(sum - before) > 1) bad.push(`جمع مبلغ ردیف‌ها ${fmt(sum)} با جمع قبل از مالیات ${fmt(before)} نمی‌خواند`); else done.push("sum"); }
-  if (!isNaN(before) && !isNaN(tax) && !isNaN(grand)) { if (Math.abs(before + tax - grand) > 1) bad.push(`جمع قبل از مالیات + مالیات = ${fmt(before + tax)} ولی جمع کل ${fmt(grand)} است`); else done.push("grand"); }
-  if (bad.length) return "⚠ بررسی خودکار حساب‌ها:\n" + bad.join("\n");
-  return done.length ? "✓ بررسی خودکار: حساب‌های قابل بررسی (ضرب ردیف‌ها و جمع‌ها) می‌خوانند." : null;
+  const n = me.display_name;
+  return {role: "system", content: "تو «دستیار پروماین»، دستیار هوشمند بخش تدارکات و بازرگانی هستی. فارسی روان، گرم، صمیمی و محترمانه صحبت کن" + (n ? `؛ نام کاربر «${n}» است و در سلام و احوال‌پرسی او را با نام صدا بزن (مثلاً «سلام ${n} جان! خوبی؟ امروز چه کمکی از دستم برمی‌آید؟»)` : "") + ". پاسخ‌ها کوتاه و دقیق باشند. اگر اطلاعاتی نداری حدس نزن و بگو نمی‌دانم. هرگز عدد مالی را از خودت نساز."};
 }
 function scrollDown() { const l = $("log"); l.scrollTop = l.scrollHeight; }
 function clearEmpty() { const e = $("log").querySelector(".empty"); if (e) e.remove(); }
-function showEmpty() { const n = userName(); $("log").innerHTML = '<div class="empty">' + (n ? `سلام ${n} جان!` : "سلام!") + ' یک پیام بنویسید یا با «+» پیش‌فاکتور (PDF یا عکس) پیوست کنید.<br>ابتدا از «⚙ مدل‌ها و تنظیمات» و نوار پایین مدل‌ها را بارگذاری کنید.</div>'; }
-function addMsg(role, text, chipText) {
+function showEmpty() { const n = me.display_name; $("log").replaceChildren(el("div", {class: "empty"}, n ? `سلام ${n} جان!` : "سلام!", el("br"), "فایل پیش‌فاکتور (PDF یا عکس) را اینجا بکشید و رها کنید، یا متن را بچسبانید. بقیه‌ی کارها با من است.")); }
+function addMsg(role, text, chip) {
   clearEmpty();
-  const d = document.createElement("div"); d.className = "msg " + role; d.dir = "auto";
-  if (chipText) { const c = document.createElement("div"); c.className = "msgchip"; c.textContent = "📎 " + chipText; d.appendChild(c); d.appendChild(document.createElement("br")); }
-  const t = document.createElement("span"); t.className = "mtext"; t.textContent = text; d.appendChild(t);
-  $("log").appendChild(d); scrollDown(); return d;
+  const d = el("div", {class: "msg " + role, dir: "auto"});
+  if (chip) d.append(el("div", {class: "msgchip", text: "📎 " + chip}), el("br"));
+  d.append(el("span", {class: "mtext", text}));
+  $("log").append(d); scrollDown(); return d;
 }
-function setBusy(b) { busy = b; $("send").disabled = b; }
-
-// ---------- chat with the model ----------
-async function askModel({prompt, bubble, maxTokens = 1024, fresh = false}) {
-  if (busy) return false;
-  setBusy(true);
+function statLine(s) { const p = [`${s.total_s} ثانیه`]; if (s.model) p.unshift(s.model); if (s.tokens_per_s != null) p.push(`${s.tokens_per_s} توکن/ثانیه`); return p.join(" · "); }
+// ---------- chat model ----------
+let models = {chat: [], servers: {}};
+async function refreshModels() {
+  try {
+    models = await (await fetch("/api/models")).json();
+    const sel = $("chatModel"), cur = sel.value || me.default_chat_model, sig = models.chat.map(m => m.file).join("|");
+    if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.replaceChildren(...models.chat.map(m => el("option", {value: m.file, text: m.file.replace(/\.gguf$/i, "")}))); }
+    const s = models.servers.chat, loaded = s.model && models.chat.find(m => m.file.split("/").pop() === s.model);
+    if (loaded && !sel.dataset.touched) sel.value = loaded.file; else if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+    const ready = s.state === "ready" || s.state === "external";
+    $("modelStat").className = "mstat" + (ready ? " ready" : s.state === "failed" ? " failed" : "");
+    $("modelStat").textContent = ready ? "آماده ✓" : s.state === "starting" ? `در حال بارگذاری… ${s.elapsed_s} ثانیه` : s.state === "failed" ? "بارگذاری ناموفق بود" : "خاموش (با اولین نیاز خودکار بالا می‌آید)";
+  } catch (e) { /* server restarting */ }
+}
+async function loadChatModel() {
+  const file = $("chatModel").value; if (!file) return;
+  await post("/api/me", {default_chat_model: file}); me.default_chat_model = file;
+  await post("/api/models/load", {role: "chat", model: file, ctx: 4096, unload_other: true}); refreshModels();
+}
+$("chatModel").addEventListener("change", () => { $("chatModel").dataset.touched = "1"; loadChatModel(); });
+async function ensureChat() {
+  await refreshModels();
+  let s = models.servers.chat;
+  if (s.state === "ready" || s.state === "external") return true;
+  if (s.state !== "starting") { if (!$("chatModel").value) return false; await loadChatModel(); }
+  for (let i = 0; i < 450; i++) { await new Promise(r => setTimeout(r, 2000)); await refreshModels(); s = models.servers.chat; if (s.state === "ready" || s.state === "external") return true; if (s.state === "failed") return false; }
+  return false;
+}
+// ---------- chat ----------
+async function askModel(prompt, bubble) {
+  if (busy) return; busy = true; $("send").disabled = true;
   if (bubble) addMsg("user", bubble);
-  const msgs = fresh ? [SYSTEM_TASK, {role: "user", content: prompt}] : [systemChat(), ...history.slice(1).slice(-6), {role: "user", content: prompt}];  // only the last 6 messages (small context)
-  const box = addMsg("assistant", "…"), txt = box.querySelector(".mtext");
-  box.classList.add("typing");
+  const box = addMsg("assistant", "…"), txt = box.querySelector(".mtext"); box.classList.add("typing");
   let out = "";
   try {
-    const res = await fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({messages: msgs, max_tokens: maxTokens})});
-    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    if (!(await ensureChat())) throw new Error("مدل چت آماده نیست؛ فایل مدل را در پوشه models بگذارید.");
+    const res = await post("/api/chat", {messages: [systemChat(), ...history.slice(1).slice(-6), {role: "user", content: prompt}], max_tokens: 1024});
+    let buf = ""; const reader = res.body.getReader(), dec = new TextDecoder();
     while (true) {
-      const {value, done} = await reader.read(); if (done) break;
-      buf += dec.decode(value, {stream: true});
+      const {value, done} = await reader.read(); if (done) break; buf += dec.decode(value, {stream: true});
       let i; while ((i = buf.indexOf("\n\n")) >= 0) {
-        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 2);
-        if (!line.startsWith("data:")) continue;
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 2); if (!line.startsWith("data:")) continue;
         const ev = JSON.parse(line.slice(5));
         if (ev.type === "delta") { out += ev.text; txt.textContent = out; box.classList.remove("typing"); }
         else if (ev.type === "error") { box.className = "msg err"; txt.textContent = ev.message; }
-        else if (ev.type === "done") { box.classList.remove("typing"); const s = document.createElement("div"); s.className = "stat"; s.textContent = statLine(ev.stats); box.appendChild(s); }
+        else if (ev.type === "done") box.append(el("div", {class: "stat", text: statLine(ev.stats)}));
         scrollDown();
       }
     }
-    if (out) {
-      history.push({role: "user", content: prompt}, {role: "assistant", content: out});
-      const c = checkInvoice(out);
-      if (c) { const d = document.createElement("div"); d.className = "stat"; d.style.whiteSpace = "pre-wrap"; d.textContent = c; box.appendChild(d); }
-    }
-  } catch (e) { box.className = "msg err"; txt.textContent = "خطای ارتباط: " + e; }
-  box.classList.remove("typing");
-  setBusy(false);
-  return out;
-}
-
-// ---------- attachment ----------
-function clearAttachment() { attached = null; $("chips").innerHTML = ""; $("pdfOpts").hidden = true; $("file").value = ""; }
-async function attach(file) {
-  attached = file;
-  const chip = document.createElement("span"); chip.className = "chip";
-  const label = document.createElement("span"); label.textContent = `📎 ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
-  const x = document.createElement("button"); x.textContent = "✕"; x.title = "حذف پیوست"; x.onclick = clearAttachment;
-  chip.append(label, x); $("chips").innerHTML = ""; $("chips").appendChild(chip);
-  const isPdf = /\.pdf$/i.test(file.name);
-  $("pdfOpts").hidden = !isPdf;
-  if (!isPdf && $("method").value === "text") { $("method").value = "manual"; syncAuto(); label.textContent += " — عکس لایه متنی ندارد؛ روش «دستی» انتخاب شد"; }
-  if (isPdf) {
-    try {
-      const fd = new FormData(); fd.append("file", file);
-      const r = await fetch("/api/pdfinfo", {method: "POST", body: fd}); const j = await r.json();
-      if (r.ok) {
-        label.textContent += ` — ${j.pages} صفحه، لایه متنی: ${j.has_text_layer ? "دارد" : "ندارد (اسکن)"}`;
-        if (!j.has_text_layer && $("method").value === "text") { $("method").value = "manual"; syncAuto(); label.textContent += " ← روش «دستی» انتخاب شد"; }
-      }
-    } catch (e) { /* ignore */ }
-  }
-}
-$("plus").onclick = () => $("file").click();
-$("file").onchange = () => { const f = $("file").files[0]; if (f) attach(f); };
-function syncAuto() { if (!autoTouched) $("autoAnalyze").checked = $("method").value === "text"; }
-$("autoAnalyze").onchange = () => { autoTouched = true; };
-$("method").onchange = syncAuto;
-
-// ---------- extraction cards ----------
-function buildPrompt(task, text, msg) {
-  if (task === "ask") return (msg || "متن زیر را بررسی کن و نکات مهم آن را بگو:") + "\n\n---\n" + text;
-  return PROMPTS[task] + "\n\n---\n" + text;
-}
-function createCard(file, method, msg) {
-  clearEmpty();
-  const el = document.createElement("div"); el.className = "card";
-  const names = {text: "لایه متنی PDF", manual: "دستی", dots: "Dots OCR", paddle: "PaddleOCR"};
-  el.innerHTML = '<div class="chead"><b></b><span class="cmeta"></span><button class="sec stop" hidden>توقف</button></div><textarea class="ctext" dir="auto"></textarea><div class="cacts"><select class="task"></select><button class="analyze">ارسال به مدل</button><button class="sec norm">نرمال‌سازی متن</button><button class="sec copy">کپی</button></div>';
-  el.querySelector("b").textContent = `📄 ${file.name} — ${names[method]}`;
-  const ta = el.querySelector(".ctext"), meta = el.querySelector(".cmeta"), stop = el.querySelector(".stop"), sel = el.querySelector(".task");
-  for (const [k, v] of Object.entries(TASKS)) { const o = document.createElement("option"); o.value = k; o.textContent = v; sel.appendChild(o); }
-  sel.value = msg ? "ask" : "auto";
-  const card = {el, ta, msg, file, method, setStatus: t => { meta.textContent = t; }, stop, ctrl: null};
-  el.querySelector(".norm").onclick = () => { ta.value = normalizeFa(ta.value); card.setStatus("متن نرمال‌سازی شد."); };
-  el.querySelector(".copy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(ta.value);
-  el.querySelector(".analyze").onclick = () => analyze(card, false);
-  card.task = sel;
-  $("log").appendChild(el); scrollDown();
-  addFileItem(file.name, names[method], el);
-  return card;
-}
-async function analyze(card, auto) {
-  const txt = card.ta.value.trim();
-  if (!txt) { card.setStatus("متنی برای ارسال نیست؛ ابتدا متن را وارد یا استخراج کنید."); return; }
-  let task = card.task.value;
-  if (task === "auto") { task = await classifyAndPick(card, txt, auto); if (!task) return; }
-  if (task === "hybrid") { await analyzeHybrid(card, txt, auto); return; }
-  const bubble = auto ? null : (task === "ask" && card.msg ? card.msg : `▶ ${TASKS[task]}`);
-  card.setStatus("در حال ارسال به مدل…");
-  await askModel({prompt: buildPrompt(task, txt, card.msg), bubble, maxTokens: (task === "proforma" || task === "request") ? 2048 : 1024, fresh: true});
-  card.setStatus("تحلیل انجام شد؛ می‌توانید متن را اصلاح و دوباره ارسال کنید.");
-}
-const AUTO_TASK = {proforma: "hybrid", purchase_request: "request"};
-let futureNoteShown = false;
-async function classifyAndPick(card, txt, auto) {
-  let c;
-  try {
-    const r = await fetch("/api/classify", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text: txt})});
-    c = await r.json(); if (!r.ok) throw new Error(c.detail || r.status);
-  } catch (e) { const b = addMsg("assistant", "خطا در تشخیص نوع سند: " + e); b.className = "msg err"; return null; }
-  if (!auto) addMsg("user", "▶ تشخیص خودکار نوع سند");
-  const task = AUTO_TASK[c.type] || "summary";
-  let m = c.type === "other" ? "نوع سند را مطمئن تشخیص ندادم؛ یک خلاصه‌ی ساختاریافته تهیه می‌کنم."
-    : `نوع سند: ${c.label} (اطمینان ${Math.round(c.confidence * 100)}٪)` + (c.evidence.length ? ` — شواهد: ${c.evidence.join("، ")}` : "") + `\nکار مناسب: ${TASKS[task]}`;
-  if (c.type === "proforma" && !futureNoteShown) { futureNoteShown = true; m += "\nبعد از ساخت جدول‌های فروشنده و پیش‌فاکتور (فاز ۳ و ۵)، همین‌جا فروشنده را در بانک اطلاعاتی جست‌وجو می‌کنم و ثبت یا به‌روزرسانی را به شما پیشنهاد می‌دهم؛ فعلاً فقط استخراج انجام می‌شود."; }
-  addMsg("assistant", m);
-  card.task.value = task;
-  return task;
-}
-async function analyzeHybrid(card, txt, auto) {
-  if (busy) return;
-  card.setStatus("خواندن جدول با کد…");
-  let p;
-  try {
-    const r = await fetch("/api/invoice/parse", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text: txt})});
-    p = await r.json(); if (!r.ok) throw new Error(p.detail || r.status);
-  } catch (e) { const b = addMsg("assistant", "خطا در خواندن جدول: " + e); b.className = "msg err"; return; }
-  if (!auto) addMsg("user", "▶ " + TASKS.hybrid);
-  if (!p.items.length) { addMsg("assistant", "جدول اقلام پیدا نشد (ردیفی که «تعداد × فی = مبلغ» در آن برقرار باشد). متن را اصلاح کنید یا «پیش‌فاکتور — کامل با مدل» را بزنید." + (p.problems.length ? "\n" + p.problems.join("\n") : "")); card.setStatus("جدول پیدا نشد."); return; }
-  const base = {items: p.items, total_before_tax: p.totals.total_before_tax, tax: p.totals.tax, grand_total: p.totals.grand_total};
-  const box = addMsg("assistant", "اقلام و جمع‌ها (خوانده‌شده با کد، بدون مدل زبانی):\n" + JSON.stringify(base, null, 1));
-  const notes = [...p.problems]; const c = checkInvoice(JSON.stringify(base)); if (c) notes.push(c);
-  if (notes.length) { const d = document.createElement("div"); d.className = "stat"; d.style.whiteSpace = "pre-wrap"; d.textContent = notes.join("\n"); box.appendChild(d); }
-  let hdr = {};
-  if (p.header_text.trim()) {
-    card.setStatus("خواندن سربرگ با مدل…");
-    const out = await askModel({prompt: HEADER_PROMPT + "\n\n---\n" + (p.header_for_model || p.header_text), bubble: null, maxTokens: 200, fresh: true});
-    const i0 = out ? out.indexOf("{") : -1;
-    if (i0 >= 0) {
-      const i1 = out.lastIndexOf("}");
-      for (const cand of [i1 > i0 ? out.slice(i0, i1 + 1) : "", out.slice(i0) + "}"]) {  // second candidate repairs a cut-off answer
-        if (!cand) continue;
-        try { hdr = JSON.parse(cand); break; } catch (e) { /* try next */ }
-      }
-    }
-  }
-  let chk;
-  try {
-    const r2 = await fetch("/api/invoice/header-check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({header_text: p.header_text, full_text: txt, model: hdr})});
-    chk = await r2.json(); if (!r2.ok) throw new Error(chk.detail || r2.status);
-  } catch (e) { const b2 = addMsg("assistant", "خطا در بررسی سربرگ: " + e); b2.className = "msg err"; return; }
-  const merged = {...chk.header, ...base};
-  rememberInvoice(merged);
-  showInvoicePanel(merged, chk.warnings);
-  const fin = addMsg("assistant", "نتیجه نهایی (جدول، شماره، تاریخ، ارز و خریدار از کد؛ فروشنده از مدل پس از تطبیق با سند):\n" + JSON.stringify(merged, null, 1));
-  const notes2 = [...chk.warnings]; const c2 = checkInvoice(JSON.stringify(merged)); if (c2) notes2.push(c2);
-  if (notes2.length) { const d = document.createElement("div"); d.className = "stat"; d.style.whiteSpace = "pre-wrap"; d.textContent = notes2.join("\n"); fin.appendChild(d); }
-  card.setStatus(chk.warnings.length ? "تحلیل انجام شد؛ هشدارها را ببینید." : "تحلیل انجام شد.");
-}
-async function runExtraction(card) {
-  const {file, method} = card;
-  const ctrl = new AbortController(); card.ctrl = ctrl; card.stop.hidden = false; card.stop.onclick = () => ctrl.abort();
-  const fd = new FormData(); fd.append("file", file);
-  fd.append("engine", method); fd.append("mode", method === "text" ? "auto" : "ocr");
-  fd.append("pages", $("pages").value || "1"); fd.append("text_style", $("textStyle").value);
-  fd.append("paddle_lang", $("paddleLang").value); fd.append("prompt", $("ocrPrompt").value); fd.append("max_tokens", $("ocrTokens").value);
-  const parts = []; let cur = "", pages = 0, gotText = false, noLayer = false, failed = false; const t0 = Date.now();
-  const sec = () => Math.round((Date.now() - t0) / 1000);
-  const show = () => { card.ta.value = parts.concat(cur ? [cur] : []).join("\n\n"); card.ta.scrollTop = card.ta.scrollHeight; };
-  const timer = setInterval(() => { if (!gotText && pages && method !== "text") card.setStatus(method === "paddle" ? `در حال OCR با PaddleOCR… ${sec()} ثانیه` : `در حال پردازش تصویر… ${sec()} ثانیه (روی CPU تا اولین کلمه چند دقیقه طبیعی است)`); }, 1000);
-  card.setStatus("ارسال فایل…");
-  try {
-    const res = await fetch("/api/ocr", {method: "POST", body: fd, signal: ctrl.signal});
-    if (!res.ok) throw new Error((await res.json()).detail || res.status);
-    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
-    while (true) {
-      const {value, done} = await reader.read(); if (done) break;
-      buf += dec.decode(value, {stream: true});
-      let i; while ((i = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
-        const ev = JSON.parse(line);
-        if (ev.type === "queued") card.setStatus("در صف پردازش…");
-        else if (ev.type === "start") { pages = ev.pages; gotText = false; }
-        else if (ev.type === "status") card.setStatus(ev.message);
-        else if (ev.type === "delta") { gotText = true; cur += ev.text; show(); card.setStatus(`در حال تولید متن: ${cur.length} کاراکتر · ${sec()} ثانیه`); }
-        else if (ev.type === "page") {
-          cur = ""; gotText = false;
-          if (ev.source === "no-text-layer") { noLayer = true; card.setStatus(`صفحه ${ev.index}: لایه متنی ندارد (اسکن یا عکس است)`); continue; }
-          parts.push(pages > 1 ? `--- صفحه ${ev.index} ---\n${ev.text}` : ev.text); show();
-          card.setStatus(ev.source === "paddle" ? `صفحه ${ev.index}: PaddleOCR — ${ev.lines} خط، اطمینان میانگین ${ev.mean_score}، ${ev.seconds} ثانیه`
-            : ev.source === "text-layer" ? `صفحه ${ev.index}: از لایه متنی PDF خوانده شد`
-            : ev.empty ? `صفحه ${ev.index}: خروجی خالی بود (توکن: ${ev.completion_tokens}، دلیل توقف: ${ev.finish_reason})`
-            : `صفحه ${ev.index} از ${pages} تمام شد (${ev.seconds} ثانیه)`);
-        }
-        else if (ev.type === "error") {
-          failed = true; card.setStatus("خطا: " + ev.message);
-          if (/مدل OCR آماده نیست/.test(ev.message)) $("drawer").hidden = false;
-        }
-        else if (ev.type === "done") card.setStatus(card.el.querySelector(".cmeta").textContent + ` — کل ${ev.stats.total_s} ثانیه`);
-      }
-    }
-  } catch (e) { failed = true; card.setStatus(e.name === "AbortError" ? "متوقف شد (متن تا اینجا حفظ شد)." : "خطا: " + e); }
-  clearInterval(timer); card.stop.hidden = true;
-  if (noLayer && !card.ta.value.trim()) card.setStatus("این فایل لایه متنی ندارد؛ روش «دستی» (Google Lens) یا یکی از OCRها را انتخاب کنید.");
-  if (!failed && card.ta.value.trim()) {
-    if ($("autoAnalyze").checked) await analyze(card, true);
-    else card.setStatus(card.el.querySelector(".cmeta").textContent + " — متن را بررسی/اصلاح کنید و «ارسال به مدل» را بزنید.");
-  }
-}
-
-// ---------- sending ----------
-let lastInvoice = null;
-function rememberInvoice(inv) {
-  lastInvoice = inv;
-  const slim = {...inv, items: inv.items.map(({row, name, qty, unit, unit_price, total, tax}) => ({row, name, qty, unit, unit_price, total, tax}))};
-  history.push({role: "user", content: "[اطلاعات استخراج‌شده از پیش‌فاکتور برای پاسخ به سؤال‌های بعدی]"}, {role: "assistant", content: JSON.stringify(slim)});
+    if (out) history.push({role: "user", content: prompt}, {role: "assistant", content: out});
+  } catch (e) { box.className = "msg err"; txt.textContent = String(e.message || e); }
+  box.classList.remove("typing"); busy = false; $("send").disabled = false;
 }
 async function tryInvoiceQuery(text) {
+  if (!lastInvoice) return false;
   try {
-    const r = await fetch("/api/invoice/query", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: text, invoice: lastInvoice})});
-    const j = await r.json();
-    if (!r.ok || !j.handled) return false;
-    addMsg("user", text);
-    const b = addMsg("assistant", j.answer);
-    const s = document.createElement("div"); s.className = "stat"; s.textContent = "محاسبه با کد از اطلاعات پیش‌فاکتور آخر"; b.appendChild(s);
-    history.push({role: "user", content: text}, {role: "assistant", content: j.answer});
-    return true;
+    const j = await (await post("/api/invoice/query", {question: text, invoice: lastInvoice})).json();
+    if (!j.handled) return false;
+    addMsg("user", text); addMsg("assistant", j.answer).append(el("div", {class: "stat", text: "محاسبه با کد از اطلاعات آخرین پیش‌فاکتور"}));
+    history.push({role: "user", content: text}, {role: "assistant", content: j.answer}); return true;
   } catch (e) { return false; }
 }
+// ---------- live task list ----------
+function taskCard(title) {
+  const box = el("div", {class: "tasks"}, el("div", {class: "ttitle0", text: title})), rows = {};
+  $("log").append(box); scrollDown();
+  return {el: box, update(ev) {
+    let r = rows[ev.id];
+    if (!r) { r = rows[ev.id] = {row: el("div", {class: "trow"}, el("span", {class: "ticon"}), el("span", {class: "tt"}), el("span", {class: "td"}))}; box.append(r.row); }
+    r.row.className = "trow " + ev.status; r.row.querySelector(".tt").textContent = ev.title; r.row.querySelector(".td").textContent = ev.detail || ""; scrollDown();
+  }};
+}
+// ---------- pipeline ----------
+let pending = false;
+async function processInput({file, text, replace}) {
+  if (pending) return; pending = true; $("send").disabled = true;
+  addMsg("user", file ? "" : (text.length > 160 ? text.slice(0, 160) + "…" : text), file && file.name);
+  if (file) addFileItem(file.name, file.type || "فایل");
+  const card = taskCard(file ? "در حال پردازش فایل" : "در حال پردازش متن");
+  const fd = new FormData(); if (file) fd.append("file", file); if (text) fd.append("text", text); if (replace) fd.append("replace_action", replace);
+  try {
+    const res = await fetch("/api/run", {method: "POST", body: fd});
+    if (!res.ok) throw new Error((await res.json()).detail || res.status);
+    await ndjson(res, async ev => {
+      if (ev.type === "task") card.update(ev);
+      else if (ev.type === "need_text") addMsg("assistant", ev.message);
+      else if (ev.type === "not_document") { card.el.remove(); pending = false; $("send").disabled = false; await askModel(text, null); pending = true; }
+      else if (ev.type === "result") { addMsg("assistant", ev.note).append(el("details", {class: "src"}, el("summary", {text: "متن استخراج‌شده"}), el("pre", {text: ev.text, style: "white-space:pre-wrap"}))); history.push({role: "user", content: "[متن سند استخراج‌شده]"}, {role: "assistant", content: ev.text.slice(0, 2500)}); }
+      else if (ev.type === "confirm") renderConfirm(ev);
+      else if (ev.type === "error") addMsg("assistant", ev.message).className = "msg err";
+    });
+  } catch (e) { addMsg("assistant", "خطا: " + e).className = "msg err"; }
+  pending = false; $("send").disabled = false; clearAttachment();
+}
+// ---------- confirmation card ----------
+const CT = {landline: "تلفن ثابت", mobile: "موبایل", fax: "فکس", email: "ایمیل", website: "وب‌سایت", whatsapp: "واتساپ"};
+function renderConfirm(ev) {
+  const P = ev.payload, v = P.vendor, a = P.address, inv = ev.invoice; lastInvoice = inv;
+  history.push({role: "user", content: "[اطلاعات استخراج‌شده از پیش‌فاکتور]"}, {role: "assistant", content: JSON.stringify({...inv, items: inv.items.map(({row, name, qty, unit, unit_price, total, tax}) => ({row, name, qty, unit, unit_price, total, tax}))})});
+  const fields = {};
+  const fld = (label, obj, key, name) => { const i = el("input", {type: "text", value: obj[key] || "", dir: "auto"}); i.addEventListener("input", () => { obj[key] = i.value; }); const f = el("label", {class: "fld", text: label}, i); fields[name] = f; return f; };
+  const crowsBox = el("div"), bankBox = el("div");
+  const drawContacts = () => { crowsBox.replaceChildren(...P.contacts.map((c, idx) => { const s = el("select", {}, ...Object.entries(CT).map(([k, t]) => el("option", {value: k, text: t}))); s.value = c.type; s.addEventListener("change", () => { c.type = s.value; }); const i = el("input", {type: "text", value: c.value, dir: "ltr"}); i.addEventListener("input", () => { c.value = i.value; }); const w = el("div", {class: "crow"}, s, i, el("button", {class: "rm", title: "حذف", text: "×", onclick: () => { P.contacts.splice(idx, 1); drawContacts(); }})); fields["contacts." + idx] = w; return w; })); };
+  const drawBanks = () => { bankBox.replaceChildren(...P.bank_accounts.map((b, idx) => { const info = el("span", {class: "mstat", text: b.bank || ""}); const i = el("input", {type: "text", value: b.iban, dir: "ltr"}); i.addEventListener("input", () => { b.iban = i.value; }); i.addEventListener("change", async () => { const r = await (await post("/api/validate", {kind: "iban", value: i.value})).json(); if (r.ok) { b.iban = r.normalized; b.bank = r.bank; b.bank_code = r.bank_code; i.value = r.normalized; info.textContent = r.bank || ""; w.classList.remove("bad"); } else { info.textContent = r.errors[0]; w.classList.add("bad"); } }); const w = el("div", {class: "crow"}, i, info, el("button", {class: "rm", title: "حذف", text: "×", onclick: () => { P.bank_accounts.splice(idx, 1); drawBanks(); }})); fields["bank_accounts." + idx] = w; return w; })); };
+  drawContacts(); drawBanks();
+  const errs = el("div", {class: "errs", hidden: ""}), m = ev.match;
+  const matchBox = m.status === "new" ? el("div", {class: "banner", text: "این فروشنده هنوز در بانک اطلاعاتی نیست؛ با تأیید شما ثبت می‌شود (در انتظار تأیید نهایی)."})
+    : m.status === "found" ? el("div", {class: "banner ok", text: `این فروشنده قبلاً ثبت شده است: ${m.vendor_code} · ${m.name} (${m.reason}). اطلاعات تازه به همان اضافه می‌شود.`})
+    : (() => { const s = el("select", {}, el("option", {value: "new", text: "فروشنده‌ی جدید است"}), el("option", {value: "old", text: `همان فروشنده‌ی ${m.vendor_code} است (افزودن اطلاعات)`})); s.addEventListener("change", () => { P.use_existing_id = s.value === "old" ? m.vendor_id : null; }); return el("div", {class: "banner"}, `فروشنده‌ی مشابهی پیدا شد: ${m.vendor_code} · ${m.name} (${m.reason}). `, s); })();
+  const items = el("table", {class: "items"}, el("thead", {}, el("tr", {}, ...["ردیف", "شرح", "مقدار", "فی", "مبلغ"].map(t => el("th", {text: t})))),
+    el("tbody", {}, ...inv.items.map(it => el("tr", {}, el("td", {text: it.row}), el("td", {text: it.name, dir: "auto"}), el("td", {text: `${fmt(it.qty)} ${it.unit || ""}`}), el("td", {text: fmt(it.unit_price)}), el("td", {text: fmt(it.total)})))));
+  const srcTa = el("textarea", {dir: "auto"}); srcTa.value = ev.text;
+  const card = el("div", {class: "cf"},
+    el("h4", {text: "اطلاعات استخراج‌شده؛ درست است؟ اگر لازم است اصلاح کنید"}), matchBox,
+    el("h5", {text: "فروشنده"}), el("div", {class: "grid2"}, fld("نام رسمی *", v, "legal_name", "vendor.legal_name"), fld("نام تجاری", v, "trade_name", "vendor.trade_name"), fld("شناسه ملی / کد ملی", v, "national_id", "vendor.national_id"), fld("کد اقتصادی", v, "economic_code", "vendor.economic_code")),
+    el("h5", {text: "نشانی"}), el("div", {class: "grid2"}, fld("استان", a, "province", "address.province"), fld("شهر", a, "city", "address.city"), fld("کد پستی", a, "postal_code", "address.postal_code"), fld("نشانی", a, "address_line", "address.address_line")),
+    el("h5", {text: "اطلاعات تماس"}), crowsBox, el("div", {}, el("button", {class: "btn sec", text: "+ افزودن تماس", onclick: () => { P.contacts.push({type: "mobile", value: ""}); drawContacts(); }})),
+    el("h5", {text: "حساب‌های بانکی (شبا)"}), bankBox, el("div", {}, el("button", {class: "btn sec", text: "+ افزودن شبا", onclick: () => { P.bank_accounts.push({iban: ""}); drawBanks(); }})),
+    el("h5", {text: "پیش‌فاکتور (فقط خواندنی)"}), el("div", {class: "stat", text: `${inv.seller || "—"} ← ${inv.buyer || "—"} · شماره ${inv.number || "—"} · ${inv.date || "—"}`}), items,
+    el("div", {class: "stat", text: `جمع قبل از مالیات ${fmt(inv.total_before_tax)} · مالیات ${fmt(inv.tax)} · جمع کل ${fmt(inv.grand_total)} ${inv.currency || ""}`}),
+    ...(ev.warnings.length ? [el("div", {class: "banner", text: ev.warnings.join("\n"), style: "white-space:pre-wrap"})] : [el("div", {class: "banner ok", text: "✓ حساب‌های پیش‌فاکتور تأیید شد"})]),
+    el("details", {class: "src"}, el("summary", {text: "متن استخراج‌شده (قابل اصلاح)"}), srcTa, el("div", {class: "acts", style: "margin-top:6px"}, el("button", {class: "btn sec", text: "بازخوانی با متن اصلاح‌شده", onclick: () => { card.remove(); processInput({text: srcTa.value, replace: ev.action_id}); }}))),
+    errs, el("div", {class: "acts"}, el("button", {class: "btn", id: "okBtn", text: "تأیید و ثبت", onclick: confirmIt}), el("button", {class: "btn sec", text: "لغو", onclick: async () => { await post(`/api/actions/${ev.action_id}/cancel`, {}); card.remove(); addMsg("assistant", "لغو شد؛ چیزی ثبت نشد."); }})));
+  async function confirmIt() {
+    errs.hidden = true; for (const f of Object.values(fields)) f.classList.remove("bad");
+    $("okBtn").disabled = true; const tc = taskCard("در حال ثبت در بانک اطلاعاتی"); let ok = false;
+    try {
+      const res = await post(`/api/actions/${ev.action_id}/confirm`, {payload: P});
+      await ndjson(res, async e => {
+        if (e.type === "task") tc.update(e);
+        else if (e.type === "invalid") { tc.el.remove(); errs.hidden = false; errs.textContent = e.errors.map(x => "• " + x.message).join("\n"); for (const x of e.errors) fields[x.field] && fields[x.field].classList.add("bad"); }
+        else if (e.type === "error") addMsg("assistant", e.message).className = "msg err";
+        else if (e.type === "done") { ok = true; const m2 = addMsg("assistant", `✓ ${e.updated ? "اطلاعات فروشنده به‌روز شد" : "فروشنده ثبت شد"}: ${e.vendor_code} · ${e.name}` + (e.status === "pending" ? " (در انتظار تأیید)" : "") + `\nنشانی ${e.added.addresses} · تماس ${e.added.contacts} · حساب ${e.added.bank_accounts}`); m2.append(el("div", {class: "acts", style: "margin-top:6px"}, el("button", {class: "btn", text: "مشاهده در فروشندگان", onclick: () => showVendors(e.vendor_id)}))); }
+      });
+    } catch (e2) { addMsg("assistant", "خطا: " + e2).className = "msg err"; }
+    if (ok) card.remove(); else $("okBtn").disabled = false;
+  }
+  $("log").append(card); scrollDown();
+}
+// ---------- vendors view ----------
+const STATUS = {pending: "در انتظار تأیید", active: "فعال", inactive: "غیرفعال", blocked: "مسدود"};
+async function showVendors(openId) {
+  $("app").classList.add("vendors"); $("title").textContent = "فروشندگان"; $("navVendors").classList.add("act"); $("navChat").classList.remove("act");
+  const root = $("view-vendors"); root.replaceChildren(el("div", {class: "vin"}, el("div", {class: "hint", text: "در حال بارگذاری…"})));
+  if (openId) return vendorDetail(openId);
+  const q = el("input", {type: "text", placeholder: "جست‌وجو (نام، کد فروشنده، شناسه ملی)…"}), tb = el("tbody");
+  const load = async () => { const list = await (await fetch("/api/vendors?q=" + encodeURIComponent(q.value))).json();
+    tb.replaceChildren(...(list.length ? list.map(v => el("tr", {class: "row", onclick: () => vendorDetail(v.id)}, el("td", {text: v.vendor_code, class: "tech"}), el("td", {text: v.legal_name}), el("td", {text: v.trade_name || ""}), el("td", {text: v.city || ""}), el("td", {}, el("span", {class: "badge " + v.status, text: STATUS[v.status]})), el("td", {text: `${v.counts.contacts} تماس · ${v.counts.bank_accounts} حساب`}))) : [el("tr", {}, el("td", {colspan: 6, class: "hint", text: "هنوز فروشنده‌ای ثبت نشده. یک پیش‌فاکتور به چت بدهید."}))])); };
+  q.addEventListener("input", load);
+  root.replaceChildren(el("div", {class: "vin"}, el("h3", {text: "فروشندگان"}), q, el("table", {class: "vt"}, el("thead", {}, el("tr", {}, ...["کد", "نام رسمی", "نام تجاری", "شهر", "وضعیت", "اطلاعات"].map(t => el("th", {text: t})))), tb))); load();
+}
+async function vendorDetail(id) {
+  const v = await (await fetch("/api/vendors/" + id)).json(), root = $("view-vendors");
+  const row = (k, x) => el("div", {class: "prow"}, el("span", {text: k}), el("b", {text: x || "—"}));
+  const setStatus = async s => { await post(`/api/vendors/${id}/status`, {status: s}); vendorDetail(id); };
+  root.replaceChildren(el("div", {class: "vin"}, el("div", {class: "acts"}, el("button", {class: "btn sec", text: "← فهرست فروشندگان", onclick: () => showVendors()})),
+    el("div", {class: "cf"}, el("h4", {text: `${v.vendor_code} · ${v.legal_name}`}), el("span", {class: "badge " + v.status, text: STATUS[v.status], style: "align-self:flex-start"}),
+      row("نام تجاری", v.trade_name), row("شناسه ملی", v.national_id), row("کد اقتصادی", v.economic_code), row("شماره ثبت", v.registration_no),
+      el("h5", {text: "نشانی‌ها"}), ...v.addresses.map(a => el("div", {class: "stat", text: [a.province, a.city, a.address_line, a.postal_code && "کد پستی " + a.postal_code].filter(Boolean).join("، ")})),
+      el("h5", {text: "اطلاعات تماس"}), ...v.contacts.map(c => row(c.type, c.value)),
+      el("h5", {text: "حساب‌های بانکی"}), ...v.bank_accounts.map(b => row(b.bank || "بانک؟", b.iban)),
+      el("div", {class: "acts"}, ...(v.status === "pending" ? [el("button", {class: "btn", text: "تأیید فروشنده", onclick: () => setStatus("active")})] : []),
+        ...(v.status !== "inactive" ? [el("button", {class: "btn sec", text: "غیرفعال‌کردن", onclick: () => setStatus("inactive")})] : [el("button", {class: "btn sec", text: "فعال‌کردن", onclick: () => setStatus("active")})])))));
+}
+function showChat() { $("app").classList.remove("vendors"); $("navVendors").classList.remove("act"); $("navChat").classList.add("act"); $("title").textContent = chatTitle || "گفتگوی جدید"; }
+$("navVendors").onclick = () => showVendors(); $("navChat").onclick = showChat;
+// ---------- attach / drop / send ----------
+let attached = null;
+function clearAttachment() { attached = null; $("chips").replaceChildren(); $("file").value = ""; }
+$("plus").onclick = () => $("file").click();
+$("file").onchange = () => { const f = $("file").files[0]; if (f) { showChat(); processInput({file: f}); } };
+let dragDepth = 0;
+window.addEventListener("dragenter", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { dragDepth++; $("drop").classList.add("on"); } });
+window.addEventListener("dragleave", () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $("drop").classList.remove("on"); });
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => { e.preventDefault(); dragDepth = 0; $("drop").classList.remove("on"); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) { showChat(); processInput({file: f}); } });
 async function handleSend() {
-  const text = $("input").value.trim(), file = attached;
-  if (!file) {
-    if (!text || busy) return; $("input").value = "";
-    if (lastInvoice && await tryInvoiceQuery(text)) return;  // exact answers from the extracted data, no model needed
-    await askModel({prompt: text, bubble: text}); return;
-  }
-  if (busy) return;
-  const method = $("method").value;
-  $("input").value = ""; clearAttachment();
-  addMsg("user", text || "(بدون پیام)", file.name);
-  const card = createCard(file, method, text);
-  if (method === "manual") {
-    const fd = new FormData(); fd.append("file", file); fetch("/api/upload", {method: "POST", body: fd}).catch(() => {});  // keep the original
-    card.setStatus("متن فایل را (مثلاً از Google Lens) در کادر بچسبانید و «ارسال به مدل» را بزنید.");
-    card.ta.placeholder = "متن را اینجا بچسبانید…"; card.ta.focus();
-    return;
-  }
-  await runExtraction(card);
+  const text = $("input").value.trim(); if (!text || busy || pending) return; $("input").value = ""; showChat();
+  if (await tryInvoiceQuery(text)) return;
+  if (text.length >= 150 || text.split("\n").length >= 4) return processInput({text});
+  await askModel(text, text);
 }
 $("send").onclick = handleSend;
 $("input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
-$("clear").onclick = () => { saveChat(); chatId = null; history = [SYSTEM]; lastInvoice = null; showEmpty(); clearAttachment(); $("fileList").innerHTML = ""; $("invPanel").innerHTML = ""; filesAutoOpened = false; setFiles(false); $("title").textContent = "گفتگوی جدید"; renderChats(); };
-$("drawerBtn").onclick = () => { $("drawer").hidden = !$("drawer").hidden; };
-$("drawerClose").onclick = () => { $("drawer").hidden = true; };
-$("drawer").addEventListener("click", e => { if (e.target === $("drawer")) $("drawer").hidden = true; });
-
-// ---------- model manager ----------
-function fillSelect(sel, list) {
-  const sig = list.map(x => x.file).join("|");
-  if (sel.dataset.sig === sig) return;
-  const cur = sel.value; sel.dataset.sig = sig; sel.innerHTML = "";
-  if (!list.length) { const o = document.createElement("option"); o.value = ""; o.textContent = "فایلی در پوشه models پیدا نشد"; sel.appendChild(o); return; }
-  for (const x of list) { const o = document.createElement("option"); o.value = x.file; o.textContent = `${x.file} (${x.size_gb} GB)`; sel.appendChild(o); }
-  if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
-}
-function showStat(id, s, errBox) {
-  const el = $(id); el.className = "mstat";
-  const t = {stopped: "خاموش", external: "از بیرون در حال اجراست (پنجره start_*.bat). برای انتخاب از اینجا آن را ببندید."}[s.state];
-  if (t) el.textContent = t;
-  else if (s.state === "starting") el.textContent = `در حال بارگذاری ${s.model}… ${s.elapsed_s} ثانیه`;
-  else if (s.state === "ready") { el.classList.add("ready"); el.textContent = `آماده ✓ ${s.model}` + (s.load_s ? ` · بارگذاری ${s.load_s} ثانیه` : ""); }
-  else if (s.state === "failed") { el.classList.add("failed"); el.textContent = `خطا (کد ${s.exit_code}) — ${s.model}`; errBox.push(s.log_tail || ""); }
-}
-async function refreshModels() {
-  try {
-    const m = await (await fetch("/api/models")).json();
-    fillSelect($("chatModel"), m.chat); fillSelect($("ocrModel"), m.ocr); fillSelect($("ocrMmproj"), m.mmproj);
-    const errs = []; showStat("chatStat", m.servers.chat, errs); showStat("ocrStat", m.servers.ocr, errs);
-    for (const [role, sel] of [["chat", "chatModel"], ["ocr", "ocrModel"]]) {
-      const s = m.servers[role];
-      if (s.model && !$(sel).dataset.touched) { const o = [...$(sel).options].find(o => o.value.split("/").pop() === s.model); if (o) $(sel).value = o.value; }
-    }
-    if (!$("mErr").dataset.manual) $("mErr").textContent = errs.join("\n");
-  } catch (e) { /* server restarting */ }
-}
-for (const id of ["chatModel", "ocrModel"]) $(id).addEventListener("change", () => { $(id).dataset.touched = "1"; });
-async function loadModel(role) {
-  const body = role === "chat"
-    ? {role, model: $("chatModel").value, ctx: +$("chatCtx").value}
-    : {role, model: $("ocrModel").value, mmproj: $("ocrMmproj").value, ctx: +$("ocrCtx").value};
-  body.unload_other = !$("keepBoth").checked;
-  const r = await fetch("/api/models/load", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-  $("mErr").dataset.manual = r.ok ? "" : "1";
-  $("mErr").textContent = r.ok ? "" : ((await r.json()).detail || r.status);
-  if (!r.ok) $("drawer").hidden = false;
-  refreshModels();
-}
-async function unloadModel(role) {
-  await fetch("/api/models/unload", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({role})});
-  $("mErr").dataset.manual = ""; refreshModels();
-}
-$("chatLoad").onclick = () => loadModel("chat"); $("ocrLoad").onclick = () => loadModel("ocr");
-$("chatUnload").onclick = () => unloadModel("chat"); $("ocrUnload").onclick = () => unloadModel("ocr");
-$("paddleUnload").onclick = async () => { await fetch("/api/paddle/unload", {method: "POST"}); paddleInfo(); };
-async function paddleInfo() {
-  try {
-    const s = await (await fetch("/api/paddle/status")).json();
-    $("paddleStat").textContent = !s.installed ? "نصب نیست (pip install -r backend\\requirements-paddle.txt)" : (s.loaded ? `بارگذاری‌شده (${s.lang})` : "نصب است؛ با اولین استفاده بارگذاری می‌شود");
-  } catch (e) { /* ignore */ }
-}
-
-async function poll() {
-  try {
-    const h = await (await fetch("/api/health")).json();
-    $("dQwen").className = "dot" + (h.qwen.ok ? " ok" : ""); $("dOcr").className = "dot" + (h.ocr.ok ? " ok" : "");
-    $("res").textContent = `RAM ${h.resources.ram_used_gb}GB · CPU ${h.resources.cpu_percent}%`;
-  } catch { $("dQwen").className = $("dOcr").className = "dot"; }
-}
-$("userName").value = userName();
-$("userName").addEventListener("input", () => {
-  try { localStorage.setItem("pm_user_name", $("userName").value.trim()); } catch (e) { /* storage disabled */ }
-  if ($("log").querySelector(".empty")) showEmpty();
-});
-
-// ---------- shell: collapsible sidebar, files panel, theme, local chat history ----------
+// ---------- shell: sidebar, files panel, theme, settings, history ----------
 const app = $("app");
-function setCollapsed(v) { app.classList.toggle("collapsed", v); try { localStorage.setItem("pm_collapsed", v ? "1" : ""); } catch (e) { /* storage disabled */ } }
+function setCollapsed(v) { app.classList.toggle("collapsed", v); try { localStorage.setItem("pm_collapsed", v ? "1" : ""); } catch (e) { /* ignore */ } }
 $("sideBtn").onclick = () => setCollapsed(!app.classList.contains("collapsed"));
 let filesAutoOpened = false;
 function setFiles(v) { app.classList.toggle("files-open", v); }
 $("filesBtn").onclick = () => setFiles(!app.classList.contains("files-open"));
-function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem("pm_theme", t); } catch (e) { /* storage disabled */ } }
+function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem("pm_theme", t); } catch (e) { /* ignore */ } }
 $("themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-function addFileItem(name, label, el) {
-  const b = document.createElement("button"); b.className = "fitem";
-  const n = document.createElement("span"); n.className = "fn"; n.textContent = name;
-  const m = document.createElement("span"); m.className = "fm"; m.textContent = label;
-  b.append(n, m); b.onclick = () => el.scrollIntoView({behavior: "smooth", block: "center"});
-  $("fileList").appendChild(b);
-  if (!filesAutoOpened) { filesAutoOpened = true; setFiles(true); }
-}
-function showInvoicePanel(inv, warnings) {
-  const box = $("invPanel"); box.innerHTML = "";
-  const h = document.createElement("div"); h.className = "ptitle"; h.textContent = "آخرین پیش‌فاکتور"; box.appendChild(h);
-  const rows = [["فروشنده", inv.seller || "—"], ["خریدار", inv.buyer || "—"], ["شماره · تاریخ", `${inv.number || "—"} · ${inv.date || "—"}`],
-    ["تعداد اقلام", String((inv.items || []).length)], ["جمع قبل از مالیات", inv.total_before_tax != null ? inv.total_before_tax.toLocaleString("en") : "—"],
-    ["مالیات", inv.tax != null ? inv.tax.toLocaleString("en") : "—"], ["جمع کل", inv.grand_total != null ? inv.grand_total.toLocaleString("en") : "—"]];
-  for (const [k, v] of rows) { const r = document.createElement("div"); r.className = "prow"; const a = document.createElement("span"); a.textContent = k; const c = document.createElement("b"); c.textContent = v; r.append(a, c); box.appendChild(r); }
-  const w = document.createElement("div"); w.className = "pnote" + (warnings.length ? " warn" : ""); w.textContent = warnings.length ? warnings.join("\n") : "✓ حساب‌ها تأیید شد"; box.appendChild(w);
-  if (!app.classList.contains("files-open")) setFiles(true);
-}
+function addFileItem(name, label) { if ($("fileList").querySelector(".hint")) $("fileList").replaceChildren(); $("fileList").append(el("div", {class: "fitem"}, el("span", {class: "fn", text: name}), el("span", {class: "fm", text: label}))); if (!filesAutoOpened) { filesAutoOpened = true; setFiles(true); } }
+$("settingsBtn").onclick = () => { $("userName").value = me.display_name; $("settings").hidden = false; };
+$("settingsClose").onclick = () => { $("settings").hidden = true; };
+$("settings").addEventListener("click", e => { if (e.target === $("settings")) $("settings").hidden = true; });
+$("userName").addEventListener("change", async () => { me.display_name = $("userName").value.trim(); await post("/api/me", {display_name: me.display_name}); if ($("log").querySelector(".empty")) showEmpty(); });
 const CH_KEY = "pm_chats";
-let chatId = null;
 function loadChats() { try { return JSON.parse(localStorage.getItem(CH_KEY) || "[]"); } catch (e) { return []; } }
-function storeChats(list) { try { localStorage.setItem(CH_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) { /* storage disabled */ } }
-function snapshotMessages() {
-  return [...$("log").querySelectorAll(".msg")].filter(m => !m.classList.contains("typing") && !m.classList.contains("err"))
-    .map(m => ({role: m.classList.contains("user") ? "user" : "assistant", text: (m.querySelector(".mtext") || m).textContent.trim()}))
-    .filter(m => m.text && m.text !== "…");
-}
+function snapshotMessages() { return [...$("log").querySelectorAll(".msg")].filter(m => !m.classList.contains("typing") && !m.classList.contains("err")).map(m => ({role: m.classList.contains("user") ? "user" : "assistant", text: (m.querySelector(".mtext") || m).textContent.trim()})).filter(m => m.text && m.text !== "…"); }
 function saveChat() {
-  const msgs = snapshotMessages(); if (!msgs.length) return;
-  if (!chatId) chatId = "c" + Date.now();
-  const list = loadChats().filter(c => c.id !== chatId);
-  const first = msgs.find(m => m.role === "user");
+  const msgs = snapshotMessages(); if (!msgs.length) return; if (!chatId) chatId = "c" + Date.now();
+  const list = loadChats().filter(c => c.id !== chatId), first = msgs.find(m => m.role === "user");
   list.unshift({id: chatId, title: (first ? first.text : "گفتگو").slice(0, 40), ts: Date.now(), msgs});
-  storeChats(list); renderChats(); $("title").textContent = list[0].title;
+  try { localStorage.setItem(CH_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) { /* ignore */ }
+  chatTitle = list[0].title; if (!app.classList.contains("vendors")) $("title").textContent = chatTitle; renderChats();
 }
 let saveTimer; new MutationObserver(() => { clearTimeout(saveTimer); saveTimer = setTimeout(saveChat, 700); }).observe($("log"), {childList: true, subtree: true, characterData: true});
-function renderChats() {
-  const nav = $("chats"); nav.innerHTML = "";
-  for (const c of loadChats()) { const b = document.createElement("button"); b.className = "it" + (c.id === chatId ? " act" : ""); b.textContent = c.title; b.title = c.title; b.onclick = () => openChat(c.id); nav.appendChild(b); }
-}
-function openChat(id) {
-  const c = loadChats().find(x => x.id === id); if (!c) return;
-  chatId = id; $("log").innerHTML = ""; history = [SYSTEM, ...c.msgs.map(m => ({role: m.role, content: m.text}))]; lastInvoice = null;
-  $("fileList").innerHTML = ""; $("invPanel").innerHTML = "";
-  for (const m of c.msgs) addMsg(m.role, m.text);
-  $("title").textContent = c.title; renderChats();
-}
+function renderChats() { $("chats").replaceChildren(...loadChats().map(c => el("button", {class: "it" + (c.id === chatId ? " act" : ""), title: c.title, text: c.title, onclick: () => openChat(c.id)}))); }
+function openChat(id) { const c = loadChats().find(x => x.id === id); if (!c) return; showChat(); chatId = id; $("log").replaceChildren(); history = [SYSTEM, ...c.msgs.map(m => ({role: m.role, content: m.text}))]; lastInvoice = null; for (const m of c.msgs) addMsg(m.role, m.text); chatTitle = c.title; $("title").textContent = c.title; renderChats(); }
+$("clear").onclick = () => { saveChat(); showChat(); chatId = null; chatTitle = ""; history = [SYSTEM]; lastInvoice = null; clearAttachment(); $("fileList").replaceChildren(el("div", {class: "hint", text: "فایل‌های این گفتگو اینجا نشان داده می‌شود."})); filesAutoOpened = false; setFiles(false); showEmpty(); $("title").textContent = "گفتگوی جدید"; renderChats(); };
 $("clearAll").onclick = () => { try { localStorage.removeItem(CH_KEY); } catch (e) { /* ignore */ } renderChats(); };
 try { if (localStorage.getItem("pm_collapsed")) setCollapsed(true); if (localStorage.getItem("pm_theme")) setTheme(localStorage.getItem("pm_theme")); } catch (e) { /* ignore */ }
-renderChats();
-showEmpty(); syncAuto();
-refreshModels(); setInterval(refreshModels, 3000);
-paddleInfo(); poll(); setInterval(poll, 5000);
-fetch("/api/version").then(r => r.json()).then(v => { $("ver").textContent = "v" + v.version + (v.commit ? " · " + v.commit : ""); }).catch(() => {});
+(async () => {
+  try { me = await (await fetch("/api/me")).json(); } catch (e) { /* ignore */ }
+  showEmpty(); renderChats(); await refreshModels(); setInterval(refreshModels, 4000);
+  fetch("/api/version").then(r => r.json()).then(v => { $("ver").textContent = "v" + v.version + (v.commit ? " · " + v.commit : ""); }).catch(() => {});
+  if (models.servers.chat && models.servers.chat.state === "stopped" && $("chatModel").value) loadChatModel();  // warm up the chosen model in the background
+})();
 </script>
 </body>
 </html>
