@@ -80,3 +80,7 @@
 
 
 پیاده‌سازی نمونه (بدون دیتابیس): `backend/validators.py` و `backend/lookup.py`؛ فهرست‌های اولیه باید پیش از ورود به دیتابیس توسط مالک مرور شوند.
+
+## وضعیت پیاده‌سازی (v0.3.0)
+دور ۱ تا ۳ فروشندگان و هسته‌ی لازم ساخته شد (مهاجرت Alembic `0001`، فایل `data/procuremind.db`): `users`، `settings`، `lookup_values`، `lookup_aliases`، `vendors`، `vendor_addresses`، `vendor_people`، `vendor_contacts`، `vendor_bank_accounts`، `files`، `pending_actions`، `audit_log`. جدول‌های هسته (`users`، `settings`، `files`، `pending_actions`، `audit_log`) طبق پیشنهادهای ثبت‌شده ساخته شدند و مالک در ۱۴۰۵/۰۸/۲۶ خواست بدون پرسش ادامه یابد؛ در صورت نیاز با مهاجرت جدید اصلاح می‌شوند.
+**ساخته نشده:** دور ۴ (`items`، `item_aliases`، `vendor_products`، `vendor_brands`، `vendor_categories`، `vendor_certificates`) منتظر تأیید است؛ حساب‌های کاربری و ورود، نقش‌ها و مجوزها (فعلاً یک کاربر محلی).
